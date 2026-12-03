@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRISM — Post-Browser Web Agent</title>
+  <meta
+    name="description"
+    content="Consume the live web without a browser. PRISM queries pure web data via Keenable and compiles bespoke ephemeral interfaces on demand."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand" id="brand-home" aria-label="PRISM Home">
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2.5L21.5 19.5H2.5L12 2.5Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
+          <path d="M12 2.5L15.8 19.5" stroke="currentColor" stroke-width="1.25" opacity="0.55" />
+          <path d="M12 2.5L8.2 19.5" stroke="currentColor" stroke-width="1.25" opacity="0.55" />
+        </svg>
+        <span class="brand-name">PRISM</span>
+        <span class="brand-sep" aria-hidden="true">/</span>
+        <span class="brand-sub">Post-Browser Agent</span>
+      </a>
+
+      <nav class="topbar-actions" aria-label="Workspace controls">
+        <span class="status-chip" id="engine-status" title="Active Keenable & synthesis engine status">
+          Connecting…
+        </span>
+        <button type="button" class="btn-ghost" id="btn-open-library">
+          Library &amp; Feeds <span class="count-badge" id="library-count">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Command Stage -->
+    <section class="command-stage" id="command-stage" aria-label="Intent composer">
+      <div class="hero-copy" id="hero-copy">
+        <h1>Consume the live web, without a browser.</h1>
+        <p class="hero-lead">
+          No tabs, no static webpages, no publisher chrome. Express an intent — PRISM acquires raw web data via
+          <strong>Keenable</strong> and refracts it into the exact interface you want.
+        </p>
+      </div>
+
+      <!-- 4 Specialized Post-Browser Agent Modes -->
+      <div class="agent-rail" role="tablist" aria-label="Select Post-Browser Agent">
+        <button type="button" class="agent-tab is-active" role="tab" aria-selected="true" data-mode="morph" id="tab-morph">
+          <span class="agent-tab-name">Morph</span>
+          <span class="agent-tab-desc">Adaptive surface compiler</span>
+        </button>
+        <button type="button" class="agent-tab" role="tab" aria-selected="false" data-mode="concierge" id="tab-concierge">
+          <span class="agent-tab-name">Concierge</span>
+          <span class="agent-tab-desc">Weighted buyer &amp; verdicts</span>
+        </button>
+        <button type="button" class="agent-tab" role="tab" aria-selected="false" data-mode="pulse" id="tab-pulse">
+          <span class="agent-tab-name">Pulse</span>
+          <span class="agent-tab-desc">Living briefing &amp; deltas</span>
+        </button>
+        <button type="button" class="agent-tab" role="tab" aria-selected="false" data-mode="schema" id="tab-schema">
+          <span class="agent-tab-name">Schema</span>
+          <span class="agent-tab-desc">Web-to-dataset &amp; API</span>
+        </button>
+      </div>
+
+      <!-- Agent description line -->
+      <p class="agent-explainer" id="agent-explainer"></p>
+
+      <!-- Intent Composer Card -->
+      <form class="composer" id="intent-form">
+        <label for="intent-input" class="sr-only">Describe what you want from the live web</label>
+        <textarea
+          id="intent-input"
+          class="composer-input"
+          rows="2"
+          placeholder="What do you want to know, compare, track, or compile? (No URL needed…)"
+          required
+        ></textarea>
+
+        <!-- Schema custom columns row (shown in Schema mode) -->
+        <div class="schema-row is-hidden" id="schema-columns-row">
+          <label for="schema-columns-input" class="schema-label">Columns (optional)</label>
+          <input
+            type="text"
+            id="schema-columns-input"
+            class="schema-input"
+            placeholder="e.g. Provider, GPU, VRAM, Hourly Price, Region"
+          />
+        </div>
+
+        <div class="composer-footer">
+          <div class="composer-controls">
+            <label class="control-group">
+              <span>Freshness</span>
+              <select id="time-range-select" class="select-clean">
+                <option value="any">Any time</option>
+                <option value="week">Past week</option>
+                <option value="month">Past month</option>
+                <option value="year">Past year</option>
+              </select>
+            </label>
+
+            <label class="control-toggle">
+              <input type="checkbox" id="deep-fetch-toggle" checked />
+              <span>Deep Fetch</span>
+            </label>
+          </div>
+
+          <div class="composer-submit-group">
+            <button type="button" class="btn-secondary is-hidden" id="btn-pin-feed-composer">
+              Pin Living Feed
+            </button>
+            <button type="submit" class="btn-primary" id="btn-synthesize">
+              <span class="btn-label">Compile Surface</span>
+              <kbd class="kbd-hint">⌘↵</kbd>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Curated starter intents for the selected agent -->
+      <div class="starters" id="starter-prompts" aria-label="Example intents"></div>
+    </section>
+
+    <!-- Live SSE Acquisition Pipeline -->
+    <section class="stream-panel is-hidden" id="stream-panel" aria-live="polite">
+      <div class="stream-header">
+        <span class="stream-title" id="stream-status-text">Acquiring pure web data via Keenable…</span>
+        <span class="stream-timer mono" id="stream-timer">0.0s</span>
+      </div>
+      <div class="stream-steps" id="stream-steps">
+        <div class="step-pill" data-step="plan">1. Plan Queries</div>
+        <div class="step-pill" data-step="search">2. Keenable Search</div>
+        <div class="step-pill" data-step="fetch">3. Deep Fetch</div>
+        <div class="step-pill" data-step="synth">4. Compile Surfaces</div>
+      </div>
+      <div class="stream-queries is-hidden" id="stream-queries"></div>
+      <div class="stream-sources is-hidden" id="stream-sources"></div>
+    </section>
+
+    <!-- Ephemeral Surface Workspace -->
+    <article class="workspace is-hidden" id="workspace">
+      <!-- Capsule Editorial Header -->
+      <header class="capsule-header">
+        <div class="capsule-meta-row">
+          <span class="meta-tag" id="capsule-agent-badge">MORPH</span>
+          <span class="meta-dot">·</span>
+          <span class="meta-text mono" id="capsule-timestamp">Just now</span>
+          <span class="meta-dot">·</span>
+          <button type="button" class="inline-action" id="btn-pin-current">Pin as Living Feed</button>
+        </div>
+
+        <h2 class="capsule-title" id="capsule-title"></h2>
+        <p class="capsule-subtitle" id="capsule-subtitle"></p>
+
+        <div class="tldr-callout" id="capsule-tldr"></div>
+
+        <!-- Key Metrics Strip -->
+        <div class="metrics-strip" id="capsule-metrics"></div>
+      </header>
+
+      <!-- Refraction Bar (Switch Consumption Modality Instantly) -->
+      <div class="refraction-bar" id="refraction-bar">
+        <div class="surface-tabs" role="tablist" aria-label="Consume data as">
+          <button type="button" class="surface-tab" data-surface="brief" id="surf-brief">Editorial Brief</button>
+          <button type="button" class="surface-tab" data-surface="matrix" id="surf-matrix">Decision Matrix</button>
+          <button type="button" class="surface-tab" data-surface="timeline" id="surf-timeline">Timeline</button>
+          <button type="button" class="surface-tab" data-surface="audio" id="surf-audio">Audio Brief</button>
+          <button type="button" class="surface-tab" data-surface="deck" id="surf-deck">Action Deck</button>
+          <button type="button" class="surface-tab" data-surface="dataset" id="surf-dataset">Data &amp; API</button>
+        </div>
+
+        <div class="refraction-actions">
+          <button type="button" class="btn-subtle" id="btn-toggle-reshape">Reshape…</button>
+          <button type="button" class="btn-subtle" id="btn-open-sources">
+            Sources <span class="mono" id="sources-count-label">0</span>
+          </button>
+          <a href="#" class="btn-subtle btn-link" id="btn-download-md" download>Export .md</a>
+        </div>
+      </div>
+
+      <!-- Inline Custom Reshape Bar -->
+      <form class="reshape-bar is-hidden" id="reshape-form">
+        <label for="reshape-input" class="sr-only">Custom reshape instructions</label>
+        <input
+          type="text"
+          id="reshape-input"
+          class="reshape-input"
+          placeholder="Reshape this view without re-browsing (e.g. 'Focus on lowest price', 'Executive 30-second cut')…"
+          required
+        />
+        <button type="submit" class="btn-primary btn-sm" id="btn-apply-reshape">Apply Lens</button>
+        <button type="button" class="btn-ghost btn-sm" id="btn-cancel-reshape">Cancel</button>
+      </form>
+
+      <!-- Active Surface Mount -->
+      <div class="surface-stage" id="surface-stage"></div>
+
+      <!-- Follow-up / Drill-Down Thread -->
+      <section class="drill-section" id="drill-section" aria-label="Follow-up drill down">
+        <div class="drill-history" id="drill-history"></div>
+        <form class="drill-form" id="drill-form">
+          <label for="drill-input" class="sr-only">Ask a follow-up question on this Data Capsule</label>
+          <input
+            type="text"
+            id="drill-input"
+            class="drill-input"
+            placeholder="Drill deeper without opening a tab (e.g. 'Compare the top two on latency', 'Any hidden fees?')…"
+            required
+          />
+          <label class="control-toggle drill-toggle">
+            <input type="checkbox" id="drill-fetch-more" checked />
+            <span>Query live web</span>
+          </label>
+          <button type="submit" class="btn-primary btn-sm" id="btn-drill-submit">Drill Down</button>
+        </form>
+      </section>
+
+      <!-- Zero-Browser Efficiency Telemetry Footer -->
+      <footer class="telemetry-footer mono" id="telemetry-footer"></footer>
+    </article>
+  </main>
+
+  <!-- Provenance Sources Drawer -->
+  <div class="drawer-backdrop is-hidden" id="drawer-backdrop"></div>
+
+  <aside class="drawer is-hidden" id="sources-drawer" aria-label="Source provenance">
+    <div class="drawer-header">
+      <div>
+        <h3>Raw Keenable Provenance</h3>
+        <p class="drawer-sub">Every number and sentence above traces to these stripped data streams.</p>
+      </div>
+      <button type="button" class="btn-icon" data-close-drawer aria-label="Close drawer">&times;</button>
+    </div>
+    <div class="drawer-body" id="sources-drawer-body"></div>
+  </aside>
+
+  <!-- Library & Living Feeds Drawer -->
+  <aside class="drawer is-hidden" id="library-drawer" aria-label="Saved Capsules and Living Feeds">
+    <div class="drawer-header">
+      <div>
+        <h3>Capsules &amp; Living Feeds</h3>
+        <p class="drawer-sub">Zero-tab memory &amp; topics tracked for live deltas.</p>
+      </div>
+      <button type="button" class="btn-icon" data-close-drawer aria-label="Close drawer">&times;</button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button type="button" class="drawer-tab is-active" data-lib-tab="capsules">Data Capsules</button>
+      <button type="button" class="drawer-tab" data-lib-tab="feeds">Living Pulse Feeds</button>
+    </div>
+
+    <div class="drawer-body" id="library-capsules-panel"></div>
+
+    <div class="drawer-body is-hidden" id="library-feeds-panel">
+      <form class="mini-feed-form" id="create-feed-form">
+        <input type="text" id="feed-name-input" placeholder="Topic name (e.g. Frontier LLM Pricing)" required />
+        <input type="text" id="feed-intent-input" placeholder="Intent to monitor via Keenable…" required />
+        <button type="submit" class="btn-primary btn-sm">Add Living Feed</button>
+      </form>
+      <div id="feeds-list"></div>
+    </div>
+  </aside>
+
+  <div class="toast is-hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
